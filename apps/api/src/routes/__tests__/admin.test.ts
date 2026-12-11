@@ -149,6 +149,7 @@ describe('admin routes', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     process.env = { ...originalEnv };
   });
 
@@ -686,6 +687,8 @@ describe('admin routes', () => {
   });
 
   it('GET /v1/admin/metrics/calls-over-time returns daily data and respects period param', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-04-15T12:00:00.000Z'));
     queryRawMock.mockResolvedValueOnce([
       {
         date: '2026-04-09',

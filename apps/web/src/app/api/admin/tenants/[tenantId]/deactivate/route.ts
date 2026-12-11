@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { proxyAdminRequest } from '../../../_proxy';
 
 type TenantRouteContext = {
-  params: Promise<{ tenantId: string }> | { tenantId: string };
+  params: Promise<{ tenantId: string }>;
 };
 
 async function resolveTenantId(context: TenantRouteContext) {
