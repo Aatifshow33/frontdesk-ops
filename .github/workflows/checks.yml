@@ -23,6 +23,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @frontdesk/db run prisma:generate
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build --filter web
