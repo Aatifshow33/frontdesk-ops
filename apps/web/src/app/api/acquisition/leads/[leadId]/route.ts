@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { proxyAcquisitionRequest } from '../../_proxy';
 
 type LeadRouteContext = {
-  params: Promise<{ leadId: string }> | { leadId: string };
+  params: Promise<{ leadId: string }>;
 };
 
 async function resolveLeadId(context: LeadRouteContext) {
