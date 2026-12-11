@@ -189,6 +189,8 @@ describe('analytics routes', () => {
   });
 
   it('call-volume returns weekly grouped data for 90d', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-04-30T12:00:00.000Z'));
     queryRawMock.mockResolvedValueOnce([
       { bucket: new Date('2026-02-16T00:00:00.000Z'), total: 10, answered: 7, missed: 3 }
     ]);
