@@ -1,3 +1,4 @@
+import { currentUser } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 type ProxyAdminRequestInput = {
@@ -18,7 +19,7 @@ function getApiUrl() {
 }
 
 function getAdminSecret() {
-  const secret = process.env.FRONTDESK_INTERNAL_API_SECRET;
+  const secret = process.env.FRONTDESK_ADMIN_API_SECRET ?? process.env.FRONTDESK_INTERNAL_API_SECRET;
   return secret && secret.trim().length > 0 ? secret : null;
 }
 
@@ -45,6 +46,27 @@ export async function proxyAdminRequest({
   forwardQuery = false,
   body
 }: ProxyAdminRequestInput) {
+  if (!process.env.CLERK_SECRET_KEY) {
+    return NextResponse.json({ error: 'Admin authentication unavailable' }, { status: 503 });
+  }
+
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Sign-in required' }, { status: 401 });
+  }
+
+  const primary = user.primaryEmailAddress;
+  const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  if (
+    primary?.verification?.status !== 'verified' ||
+    !adminEmails.includes(primary.emailAddress.toLowerCase())
+  ) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
   const apiUrl = getApiUrl();
   if (!apiUrl) {
     return NextResponse.json({ error: 'Admin API base URL not configured' }, { status: 503 });
@@ -72,11 +94,15 @@ export async function proxyAdminRequest({
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: 'error',
       cache: 'no-store'
     });
 
     const data = await readProxyResponse(response);
-    return NextResponse.json(data, { status: response.status });
+    return NextResponse.json(data, {
+      status: response.status,
+      headers: { 'Cache-Control': 'private, no-store' }
+    });
   } catch {
     return NextResponse.json({ error: 'Failed to reach admin API' }, { status: 502 });
   }

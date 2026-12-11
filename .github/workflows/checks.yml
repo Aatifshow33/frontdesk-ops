@@ -26,4 +26,5 @@ jobs:
       - run: pnpm --filter @frontdesk/db run prisma:generate
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm exec vitest run apps/web/src/app/api/admin/_proxy.test.ts
       - run: pnpm build --filter web
