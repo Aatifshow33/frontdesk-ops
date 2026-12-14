@@ -1,3 +1,5 @@
+import { getWebOrigin } from './web-origin.js';
+
 type WelcomeEmailParams = {
   name: string;
   businessName: string | null;
@@ -56,7 +58,7 @@ function detailsCard(rows: string) {
 
 function footerNote() {
   return `<p style="font-size:13px;color:#6b7280;line-height:1.6;margin:20px 0 0;">
-    Need help? Reply to this email or visit skybridgecx.co
+    Need help? Contact your workspace administrator.
   </p>`;
 }
 
@@ -75,11 +77,16 @@ export function emailWrapper(content: string): string {
       </div>
     </div>
     <p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:24px;">
-      © 2025 SkybridgeCX · skybridgecx.co
+      SkybridgeCX
     </p>
   </div>
 </body>
 </html>`;
+}
+
+function appButton(text: string, path: string): string {
+  const origin = getWebOrigin();
+  return origin ? ctaButton(text, `${origin}${path}`) : '';
 }
 
 export function ctaButton(text: string, url: string): string {
@@ -104,12 +111,12 @@ export function welcomeEmail(params: WelcomeEmailParams) {
     </p>
     <p style="font-size:15px;color:#111827;font-weight:600;margin:0 0 10px;">Quick start:</p>
     <ol style="margin:0 0 16px 20px;padding:0;color:#374151;font-size:14px;line-height:1.8;">
-      <li>Complete your setup at skybridgecx.co/welcome</li>
+      <li>Finish setting up your workspace</li>
       <li>Customize your AI greeting</li>
       <li>Get your phone number</li>
       <li>Start receiving calls</li>
     </ol>
-    ${ctaButton('Go to Dashboard', 'https://skybridgecx.co/dashboard')}
+    ${appButton('Go to Dashboard', '/dashboard')}
     ${footerNote()}
   `;
 
@@ -137,7 +144,7 @@ export function missedCallEmail(params: MissedCallEmailParams) {
         detailRow('Time', params.callTime)
       ].join('')
     )}
-    ${ctaButton('View Call Details', `https://skybridgecx.co/calls/${encodeURIComponent(params.callId)}`)}
+    ${appButton('View Call Details', `/calls/${encodeURIComponent(params.callId)}`)}
     <p style="font-size:13px;color:#6b7280;line-height:1.6;margin:0;">
       Your caller was sent an automatic text-back message.
     </p>
@@ -180,7 +187,7 @@ export function voicemailEmail(params: VoicemailEmailParams) {
         detailRow('Time', params.callTime)
       ].join('')
     )}
-    ${ctaButton('Listen to Voicemail', `https://skybridgecx.co/calls/${encodeURIComponent(params.callId)}`)}
+    ${appButton('Listen to Voicemail', `/calls/${encodeURIComponent(params.callId)}`)}
     ${footerNote()}
   `;
 
@@ -201,7 +208,7 @@ export function paymentConfirmationEmail(params: PaymentConfirmationEmailParams)
       )}/mo) has been processed.
     </p>
     <p style="font-size:15px;color:#374151;line-height:1.7;margin:0;">Your AI receptionist is fully active.</p>
-    ${ctaButton('Go to Dashboard', 'https://skybridgecx.co/dashboard')}
+    ${appButton('Go to Dashboard', '/dashboard')}
     ${footerNote()}
   `;
 
@@ -222,7 +229,7 @@ export function paymentFailedEmail(params: PaymentFailedEmailParams) {
     <p style="font-size:15px;color:#374151;line-height:1.7;margin:0;">
       Your AI receptionist will be paused if payment isn't updated within 3 days.
     </p>
-    ${ctaButton('Update Payment Method', 'https://skybridgecx.co/billing')}
+    ${appButton('Update Payment Method', '/billing')}
     ${footerNote()}
   `;
 

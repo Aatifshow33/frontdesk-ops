@@ -5,7 +5,8 @@
   "installCommand": "pnpm install --no-frozen-lockfile",
   "git": {
     "deploymentEnabled": {
-      "fix/offline-checks-dec10": false
+      "fix/offline-checks-dec10": false,
+      "fix/configured-frontdesk-origin": false
     }
   }
 }

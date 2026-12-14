@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { z } from 'zod';
 import { getAllPlans, getPlanByKey, getPlanByPriceId, PLAN_KEYS, type Plan } from '../lib/plans.js';
 import { getSubscriptionByTenantId, type SubscriptionRecord } from '../lib/subscription-store.js';
+import { getWebOrigin } from '../lib/web-origin.js';
 import { getTenantTrialState } from '../lib/tenant-trial.js';
 
 /**
@@ -54,22 +55,6 @@ function getStripeClient() {
   }
 
   return new Stripe(secretKey);
-}
-
-function getWebBaseUrl() {
-  return (process.env.FRONTDESK_WEB_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-}
-
-function getDashboardSuccessUrl() {
-  return 'https://skybridgecx.co/dashboard?checkout=success';
-}
-
-function getBillingCancelUrl() {
-  return 'https://skybridgecx.co/billing?checkout=canceled';
-}
-
-function getBillingReturnUrl() {
-  return 'https://skybridgecx.co/billing';
 }
 
 function formatBillingStatus(status: string) {
@@ -256,6 +241,11 @@ export async function registerBillingRoutes(app: FastifyInstance) {
       });
     }
 
+    const webOrigin = getWebOrigin();
+    if (!webOrigin) {
+      return reply.status(503).send({ ok: false, error: 'Billing return URL is not configured' });
+    }
+
     const stripe = getStripeClient();
     if (!stripe) {
       return reply.status(503).send({
@@ -305,8 +295,8 @@ export async function registerBillingRoutes(app: FastifyInstance) {
           planKey: selectedPlan.key
         }
       },
-      success_url: getDashboardSuccessUrl(),
-      cancel_url: getBillingCancelUrl()
+      success_url: `${webOrigin}/dashboard?checkout=success`,
+      cancel_url: `${webOrigin}/billing?checkout=cancel`
     });
 
     if (!session.url) {
@@ -340,6 +330,11 @@ export async function registerBillingRoutes(app: FastifyInstance) {
       });
     }
 
+    const webOrigin = getWebOrigin();
+    if (!webOrigin) {
+      return reply.status(503).send({ ok: false, error: 'Billing return URL is not configured' });
+    }
+
     const stripe = getStripeClient();
     if (!stripe) {
       return reply.status(503).send({
@@ -356,7 +351,7 @@ export async function registerBillingRoutes(app: FastifyInstance) {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: tenant.stripeCustomerId,
-      return_url: getBillingReturnUrl()
+      return_url: `${webOrigin}/billing`
     });
 
     return {
@@ -376,6 +371,11 @@ export async function registerBillingRoutes(app: FastifyInstance) {
 
     if (!enforceTenantMatch(request, reply, parsed.data.tenantId)) {
       return reply;
+    }
+
+    const webOrigin = getWebOrigin();
+    if (!webOrigin) {
+      return reply.status(503).send({ ok: false, error: 'Billing return URL is not configured' });
     }
 
     const stripe = getStripeClient();
@@ -399,8 +399,8 @@ export async function registerBillingRoutes(app: FastifyInstance) {
           quantity: 1
         }
       ],
-      success_url: `${getWebBaseUrl()}/billing?checkout=success`,
-      cancel_url: `${getWebBaseUrl()}/billing?checkout=cancel`,
+      success_url: `${webOrigin}/billing?checkout=success`,
+      cancel_url: `${webOrigin}/billing?checkout=cancel`,
       metadata: {
         tenantId: parsed.data.tenantId,
         planKey: selectedPlan.key
@@ -446,6 +446,11 @@ export async function registerBillingRoutes(app: FastifyInstance) {
       return reply;
     }
 
+    const webOrigin = getWebOrigin();
+    if (!webOrigin) {
+      return reply.status(503).send({ ok: false, error: 'Billing return URL is not configured' });
+    }
+
     const stripe = getStripeClient();
 
     if (!stripe) {
@@ -466,7 +471,7 @@ export async function registerBillingRoutes(app: FastifyInstance) {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: subscription.stripeCustomerId,
-      return_url: `${getWebBaseUrl()}/billing`
+      return_url: `${webOrigin}/billing`
     });
 
     return {

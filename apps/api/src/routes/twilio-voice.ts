@@ -342,7 +342,7 @@ export async function registerLiveLegacyTwilioVoiceRoutes(app: FastifyInstance) 
           callReason: call.callReason ?? null,
           voicemailDuration: recordingDuration ?? call.voicemailDuration ?? null,
           callTime: toCallTime(call.createdAt),
-          callId: call.id
+          callId: call.twilioCallSid
         });
       }
     } catch (error) {
@@ -392,7 +392,7 @@ export async function registerLiveLegacyTwilioVoiceRoutes(app: FastifyInstance) 
             callerPhone: call.callerPhone || 'Unknown',
             callerName: call.callerName ?? null,
             callTime: toCallTime(call.createdAt),
-            callId: call.id
+            callId: call.twilioCallSid
           });
         }
       } catch (error) {

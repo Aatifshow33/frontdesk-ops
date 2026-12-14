@@ -4,6 +4,7 @@ import sensible from '@fastify/sensible';
 import formbody from '@fastify/formbody';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import { getWebOrigin } from './lib/web-origin.js';
 import { registerCoreRoutes } from './routes/core.js';
 import { registerTenantRoutes } from './routes/tenants.js';
 import { registerBusinessRoutes } from './routes/businesses.js';
@@ -86,16 +87,9 @@ export async function buildServer() {
     bodyLimit: 1_048_576
   });
 
-  const allowedOrigins = new Set<string>([
-    'https://skybridgecx.co',
-    'https://www.skybridgecx.co',
-    'https://frontdesk-ops-web.vercel.app'
-  ]);
-
-  const configuredWebOrigin = process.env.FRONTDESK_WEB_URL?.trim();
-  if (configuredWebOrigin) {
-    allowedOrigins.add(configuredWebOrigin.replace(/\/$/, ''));
-  }
+  const allowedOrigins = new Set<string>();
+  const configuredWebOrigin = getWebOrigin();
+  if (configuredWebOrigin) allowedOrigins.add(configuredWebOrigin);
 
   if (process.env.NODE_ENV === 'development') {
     allowedOrigins.add('http://localhost:3000');

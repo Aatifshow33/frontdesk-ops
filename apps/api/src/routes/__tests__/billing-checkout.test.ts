@@ -67,6 +67,7 @@ describe('billing checkout and portal routes', () => {
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.STRIPE_SECRET_KEY = 'sk_test_123';
+    process.env.FRONTDESK_WEB_URL = 'https://desk.example.test/';
 
     checkoutSessionCreateMock.mockReset();
     portalSessionCreateMock.mockReset();
@@ -95,6 +96,28 @@ describe('billing checkout and portal routes', () => {
   afterEach(() => {
     process.env = { ...originalEnv };
   });
+
+  it.each(['checkout', 'portal', 'create-checkout-session', 'create-portal-session'])(
+    '%s rejects an invalid web origin before looking up a tenant or contacting Stripe',
+    async (endpoint) => {
+      process.env.FRONTDESK_WEB_URL = 'http://desk.example.test';
+      const app = await createApp();
+      const response = await app.inject({
+        method: 'POST',
+        url: `/v1/billing/${endpoint}`,
+        headers: { origin: 'https://request.example.test' },
+        payload: endpoint.includes('checkout')
+          ? { tenantId: 'tenant_1', planKey: 'pro' }
+          : { tenantId: 'tenant_1' }
+      });
+      expect(response.statusCode).toBe(503);
+      expect(tenantFindUniqueMock).not.toHaveBeenCalled();
+      expect(customerCreateMock).not.toHaveBeenCalled();
+      expect(checkoutSessionCreateMock).not.toHaveBeenCalled();
+      expect(portalSessionCreateMock).not.toHaveBeenCalled();
+      await app.close();
+    }
+  );
 
   it('returns 400 for invalid planKey', async () => {
     const app = await createApp();
@@ -189,8 +212,8 @@ describe('billing checkout and portal routes', () => {
         planKey: 'pro'
       }
     });
-    expect(call.success_url).toBe('https://skybridgecx.co/dashboard?checkout=success');
-    expect(call.cancel_url).toBe('https://skybridgecx.co/billing?checkout=canceled');
+    expect(call.success_url).toBe('https://desk.example.test/dashboard?checkout=success');
+    expect(call.cancel_url).toBe('https://desk.example.test/billing?checkout=cancel');
 
     expect(portalSessionCreateMock).not.toHaveBeenCalled();
 
@@ -221,7 +244,7 @@ describe('billing checkout and portal routes', () => {
 
     expect(portalSessionCreateMock).toHaveBeenCalledWith({
       customer: 'cus_existing_1',
-      return_url: 'https://skybridgecx.co/billing'
+      return_url: 'https://desk.example.test/billing'
     });
 
     await app.close();

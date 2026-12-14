@@ -10,6 +10,8 @@ const {
   callFindFirstMock,
   callUpdateMock,
   handleMissedCallMock,
+  missedEmailMock,
+  voicemailEmailMock,
   validateTwilioRequestMock
 } = vi.hoisted(() => ({
   tenantFindUniqueMock: vi.fn(),
@@ -18,7 +20,14 @@ const {
   callFindFirstMock: vi.fn(),
   callUpdateMock: vi.fn(),
   handleMissedCallMock: vi.fn(),
+  missedEmailMock: vi.fn(),
+  voicemailEmailMock: vi.fn(),
   validateTwilioRequestMock: vi.fn()
+}));
+
+vi.mock('../../lib/email-sender.js', () => ({
+  sendMissedCallEmail: missedEmailMock,
+  sendVoicemailEmail: voicemailEmailMock
 }));
 
 vi.mock('../../lib/twilio-auth.js', () => {
@@ -77,6 +86,8 @@ describe('live legacy twilio voice routes', () => {
     callFindFirstMock.mockReset();
     callUpdateMock.mockReset();
     handleMissedCallMock.mockReset();
+    missedEmailMock.mockReset();
+    voicemailEmailMock.mockReset();
     validateTwilioRequestMock.mockReset();
 
     validateTwilioRequestMock.mockResolvedValue(undefined);
@@ -288,6 +299,10 @@ describe('live legacy twilio voice routes', () => {
       twilioCallSid: 'CA666'
     });
 
+    tenantFindUniqueMock.mockResolvedValueOnce({
+      email: 'owner@example.test',
+      notifyEmailVoicemail: true
+    });
     const app = await createApp();
 
     const response = await app.inject({
@@ -317,6 +332,11 @@ describe('live legacy twilio voice routes', () => {
         completedAt: expect.any(Date)
       }
     });
+
+    expect(voicemailEmailMock).toHaveBeenCalledWith(
+      'owner@example.test',
+      expect.objectContaining({ callId: 'CA666' })
+    );
 
     await app.close();
   });
@@ -369,6 +389,10 @@ describe('live legacy twilio voice routes', () => {
       twilioCallSid: 'CA888'
     });
 
+    tenantFindUniqueMock.mockResolvedValueOnce({
+      email: 'owner@example.test',
+      notifyEmail: true
+    });
     const app = await createApp();
 
     const response = await app.inject({
@@ -395,6 +419,11 @@ describe('live legacy twilio voice routes', () => {
       }
     });
     expect(handleMissedCallMock).toHaveBeenCalledWith('CA888');
+
+    expect(missedEmailMock).toHaveBeenCalledWith(
+      'owner@example.test',
+      expect.objectContaining({ callId: 'CA888' })
+    );
 
     await app.close();
   });
