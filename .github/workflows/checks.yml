@@ -26,5 +26,7 @@ jobs:
       - run: pnpm --filter @frontdesk/db run prisma:generate
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Check web dashboard and workspace behavior
+        run: node --import tsx --test apps/web/src/lib/*.test.ts 'apps/web/src/app/(dashboard)'/*/*.test.ts
       - run: pnpm exec vitest run apps/web/src/app/api/admin/_proxy.test.ts
       - run: pnpm build --filter web

@@ -5,7 +5,7 @@ import { getCurrentTenant, type TenantContext } from '@/lib/tenant';
 import {
   buildProspectDetailHref,
   buildProspectsRequestUrl,
-  buildQueueContinuationHref,
+  buildProspectMutationRedirect,
   findNextQueueProspectSid,
   getQueueStatusFromReturnTo,
   PROSPECT_QUEUE_FETCH_LIMIT,
@@ -246,27 +246,6 @@ export async function resolveQueueContext(
   } catch {
     return null;
   }
-}
-
-export function buildProspectMutationRedirect(input: {
-  detailHref: string;
-  returnTo: string;
-  queueReturnTo: string | null;
-  nextProspectSid: string | null;
-  nextNotice: string;
-  fallbackNotice: string;
-}) {
-  if (!input.queueReturnTo || !input.nextProspectSid) {
-    return `${input.detailHref}&notice=${input.fallbackNotice}`;
-  }
-
-  return buildQueueContinuationHref({
-    detailHref: input.detailHref,
-    nextProspectSid: input.nextProspectSid,
-    returnTo: input.returnTo,
-    nextNotice: input.nextNotice,
-    fallbackNotice: input.fallbackNotice
-  });
 }
 
 type DetailActionContext = {

@@ -115,3 +115,24 @@ export function buildQueueContinuationHref(input: {
 
   return `${input.detailHref}&notice=${input.fallbackNotice}`;
 }
+
+export function buildProspectMutationRedirect(input: {
+  detailHref: string;
+  returnTo: string;
+  queueReturnTo: string | null;
+  nextProspectSid: string | null;
+  nextNotice: string;
+  fallbackNotice: string;
+}) {
+  if (!input.queueReturnTo || !input.nextProspectSid) {
+    return `${input.detailHref}&notice=${input.fallbackNotice}`;
+  }
+
+  return buildQueueContinuationHref({
+    detailHref: input.detailHref,
+    nextProspectSid: input.nextProspectSid,
+    returnTo: input.returnTo,
+    nextNotice: input.nextNotice,
+    fallbackNotice: input.fallbackNotice
+  });
+}
