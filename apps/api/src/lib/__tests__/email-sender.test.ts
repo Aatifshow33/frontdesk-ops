@@ -28,6 +28,7 @@ async function loadEmailSenderModule() {
 describe('email sender', () => {
   beforeEach(() => {
     process.env = { ...ORIGINAL_ENV };
+    process.env.FRONTDESK_WEB_URL = 'https://desk.example.test';
     resendSendMock.mockReset();
     vi.restoreAllMocks();
   });

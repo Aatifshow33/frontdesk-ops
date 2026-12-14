@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   missedCallEmail,
   paymentConfirmationEmail,
@@ -14,6 +14,21 @@ function expectValidHtmlDocument(html: string) {
 }
 
 describe('email templates', () => {
+  beforeEach(() => {
+    vi.stubEnv('FRONTDESK_WEB_URL', 'https://desk.example.test/');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps the notice but omits links if the web origin is missing', () => {
+    vi.stubEnv('FRONTDESK_WEB_URL', undefined);
+    const template = paymentFailedEmail({ name: 'Aatif', planName: 'Pro' });
+    expectValidHtmlDocument(template.html);
+    expect(template.html).not.toMatch(/href=|skybridgecx\.co/i);
+  });
+
   it('welcomeEmail returns subject containing Welcome', () => {
     const template = welcomeEmail({
       name: 'Aatif',
@@ -38,7 +53,7 @@ describe('email templates', () => {
       businessName: 'Skybridge Plumbing'
     });
 
-    expect(template.html).toContain('https://skybridgecx.co/dashboard');
+    expect(template.html).toContain('https://desk.example.test/dashboard');
   });
 
   it('missedCallEmail subject contains caller info', () => {
@@ -75,7 +90,7 @@ describe('email templates', () => {
       callId: 'call_abc123'
     });
 
-    expect(template.html).toContain('https://skybridgecx.co/calls/call_abc123');
+    expect(template.html).toContain('https://desk.example.test/calls/call_abc123');
   });
 
   it('voicemailEmail subject contains caller info', () => {
@@ -117,7 +132,7 @@ describe('email templates', () => {
       callId: 'call_678'
     });
 
-    expect(template.html).toContain('https://skybridgecx.co/calls/call_678');
+    expect(template.html).toContain('https://desk.example.test/calls/call_678');
   });
 
   it('paymentConfirmationEmail subject contains plan name', () => {
@@ -155,7 +170,7 @@ describe('email templates', () => {
       planName: 'Pro'
     });
 
-    expect(template.html).toContain('https://skybridgecx.co/billing');
+    expect(template.html).toContain('https://desk.example.test/billing');
   });
 
   it('all templates return valid html and include branding', () => {
@@ -183,6 +198,8 @@ describe('email templates', () => {
 
     for (const template of templates) {
       expectValidHtmlDocument(template.html);
+      expect(template.html).toContain('href="https://desk.example.test/');
+      expect(template.html).not.toContain('skybridgecx.co');
     }
   });
 });
