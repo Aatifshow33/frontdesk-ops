@@ -2,5 +2,10 @@
   "framework": "nextjs",
   "buildCommand": "pnpm build --filter web",
   "outputDirectory": "apps/web/.next",
-  "installCommand": "pnpm install --no-frozen-lockfile"
+  "installCommand": "pnpm install --no-frozen-lockfile",
+  "git": {
+    "deploymentEnabled": {
+      "fix/offline-checks-dec10": false
+    }
+  }
 }

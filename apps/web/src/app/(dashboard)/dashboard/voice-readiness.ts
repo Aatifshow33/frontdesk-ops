@@ -35,8 +35,8 @@ export function getVoiceReadinessModel(): VoiceReadinessModel {
   return {
     title: 'Realtime Voice Status',
     summary:
-      'Realtime voice routing is operational end-to-end. The active blocker is OpenAI API quota/credits, not Twilio, DigitalOcean, DB mapping, or stream routing.',
-    blocker: 'Current blocker: OpenAI API quota / billing credits',
+      'In this example, routing is operational end-to-end. The simulated blocker is OpenAI API quota/credits, not Twilio, DigitalOcean, DB mapping, or stream routing.',
+    blocker: 'Example blocker — OpenAI API quota / billing credits',
     signals: [
       { label: 'Twilio inbound configured', tone: 'confirmed', detail: 'Inbound voice webhooks are receiving live call traffic.' },
       { label: 'Phone number mapped', tone: 'confirmed', detail: 'The configured phone number resolves to the tenant in the database.' },
@@ -46,7 +46,7 @@ export function getVoiceReadinessModel(): VoiceReadinessModel {
       { label: 'OpenAI API quota / billing credits', tone: 'blocked', detail: 'Provider is returning insufficient quota; caller audio output is blocked until credits are added.' }
     ],
     checklist: [
-      'Add OpenAI API credits.',
+      'Check the current API quota before retesting.',
       `Call ${VOICE_READINESS_PHONE_NUMBER}.`,
       'Confirm log: openai.output_audio.delta received.',
       'Confirm log: twilio outbound media sent.'
@@ -58,7 +58,7 @@ export function getVoiceSimulationModel(): VoiceSimulationModel {
   return {
     title: 'Voice Simulation Mode',
     summary: 'Demo-safe visualization of the current voice lifecycle when OpenAI quota blocks live audio output.',
-    disclaimer: 'Simulation only. This does not mean a real caller heard AI audio.',
+    disclaimer: 'Simulation only. This example cannot confirm audio delivery on a live call.',
     steps: [
       {
         label: 'Inbound call received',

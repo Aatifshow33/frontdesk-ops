@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildProspectMutationRedirect } from './prospect-detail-flow';
+import { buildProspectMutationRedirect } from './queue-flow';
 
 test('save-and-next preserves returnTo and advances to the next prospect when available', () => {
   const returnTo = '/prospects?status=READY';
@@ -61,4 +61,18 @@ test('continuations fall back to the current detail page with a notice when no n
 
   assert.equal(saveRedirect, `${detailHref}&notice=saved`);
   assert.equal(logRedirect, `${detailHref}&notice=attempt-saved`);
+});
+
+test('a non-queue save stays on the current prospect even when another ID is available', () => {
+  const detailHref = '/prospects/PR_200?returnTo=%2Fprospects';
+  const redirect = buildProspectMutationRedirect({
+    detailHref,
+    returnTo: '/prospects',
+    queueReturnTo: null,
+    nextProspectSid: 'PR_201',
+    nextNotice: 'saved-next',
+    fallbackNotice: 'saved'
+  });
+
+  assert.equal(redirect, `${detailHref}&notice=saved`);
 });

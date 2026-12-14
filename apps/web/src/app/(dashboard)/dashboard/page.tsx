@@ -1010,12 +1010,12 @@ export default async function SkybridgeCommandCenterPage({ searchParams }: { sea
           </Panel>
         ) : null}
 
-        <Panel title="Phone + voice readiness" subtitle="The line, routing, agent, and recovery features customers depend on.">
+        <Panel title="Phone + voice readiness" subtitle={voiceSimulation.disclaimer}>
           <div className="space-y-3">
             <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-indigo-700">Primary line</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-indigo-700">Example line</p>
                   <p className="mt-1 text-sm font-semibold text-indigo-900">
                     {VOICE_READINESS_PHONE_NUMBER} / AI_ALWAYS
                   </p>
@@ -1023,7 +1023,7 @@ export default async function SkybridgeCommandCenterPage({ searchParams }: { sea
                 <Badge tone="amber">OpenAI quota / billing credits</Badge>
               </div>
               <p className="mt-3 rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm font-semibold text-indigo-900">
-                Routing verified · OpenAI quota blocked
+                Simulated call paused at the quota check
               </p>
               <ul className="mt-3 space-y-1.5 text-sm text-gray-700">
                 <li className="flex items-start gap-2">
@@ -1041,7 +1041,7 @@ export default async function SkybridgeCommandCenterPage({ searchParams }: { sea
               </ul>
               <div className="mt-3 rounded-lg border border-gray-200 bg-white px-3 py-2">
                 <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">Next step</p>
-                <p className="mt-1 text-sm font-medium text-gray-800">After credits: confirm output_audio.delta + outbound media</p>
+                <p className="mt-1 text-sm font-medium text-gray-800">Verify audio delivery with a live test call</p>
               </div>
               <div className="mt-3 flex items-center justify-between rounded-lg border border-cyan-100 bg-cyan-50 px-3 py-2">
                 <div>
@@ -1068,7 +1068,6 @@ export default async function SkybridgeCommandCenterPage({ searchParams }: { sea
                     </li>
                   ))}
                 </ol>
-                <p className="text-xs text-gray-500">{voiceSimulation.disclaimer}</p>
               </div>
             </details>
           </div>

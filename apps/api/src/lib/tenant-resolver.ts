@@ -96,7 +96,8 @@ export async function resolveTenantSelectionForClerkUser(input: {
 }) {
   const workspaces = await listTenantWorkspacesForClerkUser(input.clerkUserId);
 
-  if (workspaces.length === 0) {
+  const firstWorkspace = workspaces[0];
+  if (!firstWorkspace) {
     return {
       ok: false as const,
       reason: 'no_membership' as const,
@@ -126,7 +127,7 @@ export async function resolveTenantSelectionForClerkUser(input: {
 
   return {
     ok: true as const,
-    workspace: workspaces[0],
+    workspace: firstWorkspace,
     workspaces
   };
 }

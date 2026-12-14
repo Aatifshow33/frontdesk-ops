@@ -152,7 +152,7 @@ export async function registerCoreRoutes(app: FastifyInstance) {
           name: workspace.tenantName,
           role: workspace.role
         }));
-      } else if (selection.reason === 'forbidden_requested_tenant' && selection.workspaces.length > 0) {
+      } else if (selection.reason === 'forbidden_requested_tenant' && selection.workspaces[0]) {
         tenantId = selection.workspaces[0].tenantId;
         activeWorkspaceId = selection.workspaces[0].tenantId;
         workspaces = selection.workspaces.map((workspace) => ({
